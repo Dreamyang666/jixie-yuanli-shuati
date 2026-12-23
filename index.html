@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>机械原理刷题</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1f2733; --sub:#6b7686; --line:#e6eaf2;
+  --pri:#3b6ef0; --pri-soft:#eaf0ff; --ok:#1fa971; --ok-soft:#e6f7f0;
+  --bad:#e5533d; --bad-soft:#fdecea; --warn:#c77700; --warn-soft:#fff4e0;
+  --radius:16px; --shadow:0 2px 12px rgba(30,50,90,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:76px}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+header{background:linear-gradient(135deg,#3b6ef0,#5a8bff);color:#fff;padding:22px 16px 18px;text-align:center}
+header h1{font-size:21px;font-weight:700;letter-spacing:1px}
+header p{font-size:12.5px;opacity:.92;margin-top:5px}
+.stats{display:flex;gap:10px;max-width:720px;margin:14px auto 0;padding:0 16px}
+.stat{flex:1;background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:19px;color:var(--pri)}
+.stat span{font-size:11.5px;color:var(--sub)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  display:flex;z-index:50;max-width:100%}
+.tabs button{flex:1;border:none;background:none;padding:10px 0 9px;font-size:12.5px;color:var(--sub);cursor:pointer}
+.tabs button.on{color:var(--pri);font-weight:700}
+.tabs button .ic{display:block;font-size:19px;margin-bottom:2px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.sec-t{font-size:15px;font-weight:700;margin:4px 0 10px;display:flex;align-items:center;gap:7px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-size:13px;color:var(--sub);cursor:pointer}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.btn{display:block;width:100%;border:none;border-radius:12px;background:var(--pri);color:#fff;
+  font-size:16px;font-weight:700;padding:13px;cursor:pointer;margin-top:14px}
+.btn.ghost{background:var(--pri-soft);color:var(--pri)}
+.btn.gray{background:#eef1f6;color:var(--sub)}
+.btn:active{transform:scale(.98)}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+/* quiz */
+.qtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-bottom:8px}
+.qtag{background:var(--pri-soft);color:var(--pri);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}
+.qtag.tf{background:var(--warn-soft);color:var(--warn)}
+.pbar{height:6px;background:#e9edf5;border-radius:3px;overflow:hidden;margin-bottom:14px}
+.pbar i{display:block;height:100%;background:var(--pri);border-radius:3px;transition:width .3s}
+.qtext{font-size:16.5px;font-weight:600;margin-bottom:16px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;
+  padding:12px 13px;margin-bottom:10px;cursor:pointer;font-size:15px;background:#fff;transition:.15s}
+.opt .lab{flex:0 0 26px;height:26px;border-radius:50%;background:#eef1f6;color:var(--sub);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--pri);background:var(--pri-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .lab{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .lab{background:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.tfrow{display:flex;gap:12px}
+.tfbtn{flex:1;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:18px 0;
+  font-size:17px;font-weight:700;cursor:pointer;color:var(--ink)}
+.tfbtn.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.tfbtn.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.fb{border-radius:12px;padding:13px 14px;margin-top:6px;font-size:14px;display:none}
+.fb.show{display:block}
+.fb.good{background:var(--ok-soft);color:#0d7a50}
+.fb.bad{background:var(--bad-soft);color:#b23a28}
+.fb b{display:block;margin-bottom:4px;font-size:15px}
+/* big / list */
+.acc{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:#fff}
+.acc-h{padding:13px 14px;font-weight:700;font-size:14.5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.acc-h .n{font-size:12px;color:var(--sub);font-weight:400}
+.acc-b{display:none;padding:0 14px 13px}
+.acc.open .acc-b{display:block}
+.bq{border-top:1px dashed var(--line);padding:11px 0}
+.bq:first-child{border-top:none}
+.bq .qt{font-size:14px;font-weight:600;margin-bottom:6px}
+.bq .sol{font-size:13.5px;color:#333;background:#f7f9fc;border-radius:10px;padding:10px 12px}
+.flag{display:inline-block;background:var(--warn-soft);color:var(--warn);font-size:11.5px;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.ansline{display:flex;gap:8px;padding:8px 0;border-top:1px dashed var(--line);font-size:13.5px;align-items:flex-start}
+.ansline:first-child{border-top:none}
+.ansline .no{flex:0 0 30px;color:var(--sub)}
+.ansline .av{flex:0 0 34px;font-weight:700;color:var(--pri)}
+.ansline .av.tf{color:var(--warn)}
+.ansline .ex{color:#444;font-size:12.5px}
+.empty{text-align:center;color:var(--sub);padding:40px 0;font-size:14px}
+.wq{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;font-size:14px}
+.wq .m{font-size:12px;color:var(--sub);margin-bottom:4px}
+.wq .a{color:var(--ok);font-weight:700}
+.note{font-size:12px;color:var(--sub);margin-top:8px}
+.done-emoji{font-size:44px;text-align:center;margin:10px 0}
+.score-big{font-size:34px;font-weight:800;color:var(--pri);text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>机械原理 · 刷题小程序</h1>
+  <p>单选 <span id="hMc"></span> 题 · 判断 <span id="hTf"></span> 题 · 大题详解 <span id="hBig"></span> 题</p>
+</header>
+<div class="stats">
+  <div class="stat"><b id="sDone">0</b><span>已刷</span></div>
+  <div class="stat"><b id="sRight">0</b><span>答对</span></div>
+  <div class="stat"><b id="sRate">--</b><span>正确率</span></div>
+  <div class="stat"><b id="sWrong">0</b><span>错题</span></div>
+</div>
+<div class="wrap">
+
+  <!-- 刷题 -->
+  <div class="view on" id="v-quiz">
+    <div id="quizSetup">
+      <div class="card">
+        <div class="sec-t">📚 选择章节</div>
+        <div class="chips" id="chChips"></div>
+      </div>
+      <div class="card">
+        <div class="sec-t">🎯 题型</div>
+        <div class="chips" id="typeChips">
+          <div class="chip on" data-t="all">单选+判断</div>
+          <div class="chip" data-t="mc">仅单选</div>
+          <div class="chip" data-t="tf">仅判断</div>
+        </div>
+        <div class="note" id="poolInfo"></div>
+        <button class="btn" id="startBtn">开始刷题</button>
+        <button class="btn ghost" id="shuffleBtn">随机顺序刷题</button>
+      </div>
+    </div>
+    <div id="quizRun" style="display:none">
+      <div class="card">
+        <div class="qtop"><span id="qProg"></span><span class="qtag" id="qTag"></span></div>
+        <div class="pbar"><i id="qBar"></i></div>
+        <div class="qtext" id="qText"></div>
+        <div id="qOpts"></div>
+        <div class="fb" id="qFb"></div>
+        <button class="btn" id="nextBtn" style="display:none">下一题</button>
+        <button class="btn gray" id="quitBtn">退出本轮</button>
+      </div>
+    </div>
+    <div id="quizDone" style="display:none">
+      <div class="card">
+        <div class="done-emoji">🎉</div>
+        <div class="score-big" id="doneScore"></div>
+        <p style="text-align:center;color:var(--sub);font-size:14px" id="doneInfo"></p>
+        <button class="btn" id="againBtn">再来一轮</button>
+        <button class="btn ghost" id="reviewWrongBtn">去错题本</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 大题 -->
+  <div class="view" id="v-big"><div id="bigList"></div>
+    <div class="note" style="padding:0 4px">标注【待人工考据核对】的题目依赖原图尺寸/结构，给出的是解法与可确认结果，请对照练习册原图核实。</div>
+  </div>
+
+  <!-- 错题本 -->
+  <div class="view" id="v-wrong">
+    <div class="card" id="wrongHead" style="display:none">
+      <div class="sec-t">❌ 错题本 <span id="wrongCount" style="color:var(--sub);font-weight:400;font-size:13px"></span></div>
+      <button class="btn" id="redoWrongBtn">重做错题</button>
+      <button class="btn gray" id="clearWrongBtn">清空错题本</button>
+    </div>
+    <div id="wrongList"></div>
+    <div class="empty" id="wrongEmpty">暂无错题，继续保持！</div>
+  </div>
+
+  <!-- 答案速查 -->
+  <div class="view" id="v-ans"><div id="ansList"></div></div>
+</div>
+
+<div class="tabs">
+  <button class="on" data-v="quiz"><span class="ic">✏️</span>刷题</button>
+  <button data-v="big"><span class="ic">📐</span>大题详解</button>
+  <button data-v="wrong"><span class="ic">❌</span>错题本</button>
+  <button data-v="ans"><span class="ic">📖</span>答案速查</button>
+</div>
+
+<script>
+const CH = [{"name": "第一章 绪论", "mc": [["主要用来传递和变换运动的装置是（ ）。", ["机器", "机构", "构件", "零件"], "B", "机构用来传递和变换运动；机器还能做功或转换能量。"], ["机器与机构的本质区别是（ ）。", ["是否由许多构件组合而成", "是否能完成有用的机械功或转换机械能", "各构件间能否产生相对运动", "两者没有区别"], "B", "机器能做有用机械功或转换机械能，机构只传递/变换运动。"], ["（ ）是机械中基本的制造单元。", ["机构", "构件", "部件", "零件"], "D", "零件是制造单元，构件是运动单元。"], ["机器与机构的本质区别是（ ）。", ["是否能完成有用的机械功或转换机械能", "是否由许多构件组合而成", "各构件间能否产生相对运动", "两者没有区别"], "A", "同第2题，本题选项A为正确表述。"], ["机构中的构件由一个或多个零件组成，这些零件间（ ）产生任何相对运动。", ["不一定", "可以", "不能", "可能"], "C", "构件是刚性运动单元，其内部零件间无相对运动。"], ["组成机器的运动单元是（ ）。", ["机构", "构件", "部件", "零件"], "B", "构件是运动单元。"], ["零件是机械中的（ ）。", ["制造单位", "独立运动单元", "原动件", "从动件"], "A", "零件是制造单位。"]], "tf": [["机械原理研究的对象是机械，机械是机器和机构的统称。", true, "正确。机械=机器+机构。"]], "big": []}, {"name": "第二章 平面机构结构分析", "mc": [["基本杆组的自由度为（ ）。", ["0", "1", "2", "3"], "A", "基本杆组是不可再分的自由度为零的运动链。"], ["通过点、线接触构成的平面运动副称为（ ）。", ["转动副", "移动副", "高副", "低副"], "C", "点/线接触为高副，面接触为低副。"], ["原动件数大于机构自由度时，机构将（ ）。", ["有确定运动", "无规则乱动", "遭到破坏", "匀速运动"], "C", "原动件数>自由度，机构最薄弱环节被破坏。"], ["某机构中，5个构件组成的复合铰链应具有（ ）个转动副。", ["2", "3", "4", "6"], "C", "K个构件汇交的复合铰链有K−1个转动副，5−1=4。"], ["通过面接触构成的平面运动副称为（ ）。", ["低副", "高副", "移动副", "凸轮副"], "A", "面接触为低副。"], ["原动件数大于机构自由度时，机构将（ ）。", ["有确定运动", "无规则乱动", "匀速运动", "遭到破坏"], "D", "原动件数>自由度→破坏（本题D选项）。"], ["由K个构件汇交而成的复合铰链应具有（ ）个转动副。", ["K−1", "K−2", "K", "K+1"], "A", "复合铰链转动副数=K−1。"], ["原动件数少于机构自由度时，机构将（ ）。", ["具有确定的相对运动", "无规则地乱动", "遭到破坏", "无法判断"], "B", "原动件数<自由度，运动不确定，乱动。"], ["用简单线条和规定符号代表构件和运动副，按比例表示运动副相对位置的机构简图称为（ ）。", ["运动线图", "机构示意图", "机构运动简图", "机构原理图"], "C", "按比例绘制的为机构运动简图。"], ["某平面机构共有5个低副和1个高副，自由度为1，该机构具有（ ）个活动构件。", ["3", "2", "5", "4"], "D", "F=3n−2PL−PH → 1=3n−10−1 → n=4。"], ["两构件通过单一点或线接触而构成的运动副称为（ ）。", ["移动副", "高副", "转动副", "低副"], "B", "点/线接触为高副。"], ["原动件数大于机构自由度时，机构将（ ）。", ["有确定运动", "无规则乱动", "匀速运动", "卡死"], "D", "原动件数>自由度→卡死/破坏（本题D选项）。"]], "tf": [["机构中有且仅有一个机架。", true, "正确，机构必有一个固定机架。"], ["虚约束对运动不起作用，也不能增加构件的刚性。", false, "错在“不能增加刚性”。虚约束虽不影响运动，但能增加构件刚性、改善受力。"], ["只要两个构件直接接触，就一定能形成运动副。", false, "错。两构件须直接接触且能产生一定相对运动才构成运动副。"], ["具有局部自由度的机构，计算自由度时应首先除去局部自由度。", true, "正确，先除局部自由度再计算。"], ["自由度不为1的机构不可能具有确定的运动。", false, "错。只要原动件数等于自由度数（可为2等），机构就有确定运动。"], ["具有虚约束的机构，计算自由度时应首先除去虚约束。", true, "正确，先除虚约束。"], ["通过点、线接触构成的平面运动副称为低副。", false, "错。点/线接触是高副，面接触才是低副。"], ["凡是自由度为0的构件组都是基本杆组。", false, "错。还须“不可再分解”，自由度为零但可再分的不是基本杆组。"], ["通过点、线接触构成的平面运动副称为低副。", false, "错。应为高副。"], ["将从动件系统拆成若干个不可再分解的自由度为零的运动链，这种运动链称为基本杆组。", true, "正确，符合基本杆组定义。"]], "big": [["计算图示机构自由度，判断是否具有确定运动，指出复合铰链、局部自由度和虚约束。", "活动构件 n=8（曲柄AB、连杆BC、CD、CF、上方移动滑块、下方滑杆、滚子E、凸轮）。低副 PL=10（C处为复合铰链计2个转动副；R、S两平行导路计1个移动副）；高副 PH=1（滚子与凸轮）。F=3×8−2×10−1=3。滚子E引入1个局部自由度，除去后 F=2。机构有2个原动件（曲柄AB与凸轮），F=原动件数，故具有确定运动。复合铰链：C；局部自由度：滚子E；虚约束：R、S平行导路。【待人工考据核对：若凸轮为固定导路凸轮，则F=1、以曲柄为单一原动件亦确定，请对照原图确认凸轮是否为原动件】", true], ["计算图示机构自由度，判断运动是否确定，若确定则拆分为基本杆组并指出级别。", "用公式 F=3n−2PL−PH，先识别复合铰链、局部自由度、虚约束并除去，再数活动构件与运动副。本题机构简图较复杂，构件与运动副数目需对照原图逐一清点。【待人工考据核对：请对照原图确认各铰链连接关系后给出n、PL、PH及拆分结果】", true], ["计算下列机构自由度并判断是否具有确定运动，指出复合铰链、局部自由度和虚约束。", "活动构件 n=9（曲柄AB、连杆BC、横杆CEG、EJ、JK、KL、JM、GH、HI）。低副 PL=13（J处复合铰链计2个转动副；D、F两平行导路计1个移动副）；高副 PH=0。F=3×9−2×13=1。原动件为曲柄AB（1个），F=原动件数，具有确定运动。复合铰链：J；虚约束：D、F平行导路；无局部自由度。", false], ["计算图示机构自由度，判断确定运动；若确定画出基本杆组并判定级别。", "活动构件 n=7（AB、横杆BD、滑块C、曲柄CF、DE、BG、GH）。低副 PL=10（B处复合铰链计2个转动副；滑块C与横杆BD为移动副、与CF为转动副）；PH=0。F=3×7−2×10=1。原动件为CF（ω），具有确定运动。复合铰链：B。拆分：{BG、GH}为Ⅱ级组；{AB、BD、C、DE}含三副构件BD，为Ⅲ级组。故为Ⅲ级机构。", false], ["计算该机构自由度，判断是否具有确定运动，指出复合铰链、局部自由度和虚约束。", "活动构件 n=8（凸轮、BC、滑块C、FD、滚子D、FE、FG、GH）。低副 PL=10（F处复合铰链计2个转动副）；高副 PH=1（滚子D与凸轮）。F=3×8−2×10−1=3，除去滚子D的1个局部自由度后 F=2。复合铰链：F；局部自由度：滚子D。【待人工考据核对：若凸轮与构件GH均为原动件（图中两处箭头），则F=2=原动件数，运动确定；请对照原图确认原动件数目】", true], ["机构只有一个主动件，计算自由度并判断运动是否确定；若确定取构件1为主动件拆分，问几级机构。", "活动构件 n=7（AB、BD、滑块D、CE、EFG弯杆、GH、滑块H）。低副 PL=10（D、H各含1转动副+1移动副）；PH=0。F=3×7−2×10=1。原动件1个，运动确定。无复合铰链、局部自由度、虚约束。拆分：{6,7}、{4,5}、{2,3}均为Ⅱ级组，故为Ⅱ级机构。", false], ["计算机构自由度并判断确定运动，注明活动件、低副、高副数目及复合铰链、局部自由度、虚约束。", "活动构件 n=7（曲柄AB、BC、下方滑杆、FGI弯杆、滚子F、GH、上方滑杆）。低副 PL=9（D、D两平行导路计1移动副）；高副 PH=1（滚子F与滑杆上曲线E）。F=3×7−2×9−1=2，除去滚子F的1个局部自由度后 F=1。原动件为曲柄AB（1个），运动确定。局部自由度：滚子F；虚约束：D、D平行导路；无复合铰链。", false]]}, {"name": "第三章 平面机构运动分析", "mc": [["在由N个构件组成的机构中，相对瞬心与绝对瞬心的数量分别为（ ）。", ["N(N−3)/2，N", "N(N−1)/4，N(N−1)/4", "N，N(N−3)/2", "(N−1)(N−2)/2，N−1"], "D", "瞬心总数N(N−1)/2，绝对瞬心N−1，相对瞬心=(N−1)(N−2)/2。"], ["两构件组成兼有滑动和滚动的高副时，其瞬心在（ ）处。", ["两构件组成转动副的轴心", "高副接触点的公法线上", "无穷远处", "高副接触点"], "B", "兼有滑动滚动时瞬心在接触点公法线上；纯滚动时才在接触点。"], ["下面关于相对瞬心和绝对瞬心的描述正确的是（ ）。", ["绝对瞬心处相对速度不为零，一构件绝对速度为零", "绝对瞬心处相对速度不为零，绝对速度也不为零", "相对瞬心处相对速度为零，绝对速度不为零", "相对瞬心处相对速度和绝对速度都为零"], "C", "相对瞬心：两构件相对速度为零、绝对速度不为零。"], ["速度影像原理适用于（ ）。", ["不同构件上各点", "同一构件上所有点", "同一构件上的特定点", "不同构件重合点"], "B", "速度影像原理适用于同一构件上的各点。"], ["若两刚体都是运动的，则其速度瞬心称为（ ）。", ["运动瞬心", "牵连瞬心", "相对瞬心", "绝对瞬心"], "C", "两构件均运动→相对瞬心；其一固定→绝对瞬心。"], ["在两构件的相对速度瞬心处，瞬时重合点间的速度应有（ ）。", ["相对速度为零，绝对速度不为零", "相对速度不为零，一点绝对速度为零", "相对速度不为零且绝对速度也不为零", "相对速度和绝对速度都为零"], "A", "相对瞬心处相对速度为零、绝对速度不为零。"], ["机械效率可以表示成（ ）。", ["实际驱动力/理想驱动力", "理想驱动力/实际驱动力", "理想速度/实际速度", "实际速度/理想速度"], "B", "η=理想驱动力/实际驱动力（或输出功/输入功）。"], ["平面四杆机构共有（ ）个绝对瞬心。", ["1", "3", "6", "0"], "B", "N=4，绝对瞬心=N−1=3。"]], "tf": [["在同一平面内作相对运动的三个构件的三个瞬心共线。", true, "正确，三心定理。"], ["在同一平面作相对运动的三个构件形成的三个瞬心必在同一直线上。", true, "正确，三心定理。"], ["两构件组成一般情况的高副（非纯滚动）时，其瞬心就在高副接触点处。", false, "错。非纯滚动高副瞬心在接触点公法线上，纯滚动时才在接触点。"], ["机构中不存在科氏加速度为零的情况。", false, "错。当牵连角速度ω=0、相对速度v_rel=0或两者平行时，科氏加速度为零。"], ["在同一构件上，任意两点的绝对加速度间的关系式中不包含哥氏加速度。", true, "正确。哥氏加速度出现在不同构件重合点间，同一构件两点间无哥氏项。"], ["机构中不存在科氏加速度为零的情况。", false, "错。存在科氏加速度为零的情况（ω=0或v_rel=0或平行）。"]], "big": [["已知AB杆长l1以ω1匀速转动，用图解法求构件3速度：列速度矢量方程、画速度多边形、表示v3大小方向，计算瞬心数量。", "方法：①瞬心总数N(N−1)/2；②列同一构件两点速度矢量式 vB=vA+vBA，或重合点式含哥氏项；③取速度比例尺μv画速度多边形，由图量取v3；④用三心定理求各瞬心。具体数值与多边形需对照原图杆长与位置作出。【待人工考据核对：需按原图尺寸作图】", true], ["已知各构件长度，AB以ω1顺时针转动，求构件3角速度ω3（列矢量式画多边形）及瞬心总数、绝对瞬心数。", "方法：vB=ω1·lAB；列vC=vB+vCB（或重合点矢量式），画速度多边形求vC，ω3=vC/lCD。瞬心总数N(N−1)/2，绝对瞬心N−1。【待人工考据核对：需按原图作图量取】", true], ["铰链四杆机构，已知杆尺寸及ω常数，求vC、aC矢量式，画速度多边形，画瞬心P13、P24。", "方法：vC=vB+vCB，aC=aB+aCB^n+aCB^t；用三心定理：P13在P12P23与P14P34交点，P24在P12P14与P23P34交点。【待人工考据核对：需按原图作图】", true], ["已知各构件长度，AB以ω1顺时针转动，求ω3（矢量式+多边形）及瞬心总数、绝对瞬心数。", "方法同第2题：vB=ω1·lAB，列重合点/两点速度矢量式画多边形求ω3；瞬心总数N(N−1)/2，绝对瞬心N−1。【待人工考据核对：需按原图作图】", true], ["各杆尺寸已知，原动件ω1转动，求瞬心数并画P13、P24，用图解法求vC（矢量式+多边形）。", "方法：瞬心总数N(N−1)/2；三心定理定P13、P24；列vC矢量式画多边形，大小用已知量符号表示。【待人工考据核对：需按原图作图】", true], ["构件1以ω1等速转动，用图解法求构件3上D点速度。", "方法：列重合点速度矢量式（含哥氏加速度项时需先求ω3），画速度多边形求vD。【待人工考据核对：需按原图作图】", true], ["说明机构瞬心总数、绝对瞬心和相对瞬心数，并在图上标出全部瞬心。", "方法：总数N(N−1)/2，绝对瞬心N−1，相对瞬心(N−1)(N−2)/2；用三心定理逐一求出并标注。【待人工考据核对：需按原图构件数与位置标注】", true], ["两构件重合点速度分析，已知位置尺寸，原动件ω1顺时针，求ω3（矢量式+多边形）。", "方法：列重合点速度矢量式 vB3=vB2+vB3B2（注意哥氏项方向），画多边形求ω3。【待人工考据核对：需按原图作图】", true], ["已知AB杆长l以ω转动，说明机构类型、是否有急回（画θ与摆角），用矢量法求杆3角速度ω3。", "方法：判断是否为导杆/摇块机构；极位夹角θ>0就有急回，K=(180+θ)/(180−θ)；列速度矢量式画多边形求ω3。【待人工考据核对：需按原图判断类型并作图】", true]]}, {"name": "第四章 机械系统的动力学设计", "mc": [["考虑摩擦的转动副，无论轴颈加速、等速或减速转动，其总反力的作用线（ ）切于摩擦圆。", ["在等速和减速状态下", "只有在等速状态下", "只有在减速状态下", "一定都"], "D", "总反力始终切于摩擦圆，与运动状态无关。"], ["对存在周期性速度波动的机器，安装飞轮是为了在（ ）阶段进行速度调节。", ["起动", "停车", "加速", "稳定运转"], "D", "飞轮调节稳定运转阶段的周期性速度波动。"], ["刚体平面运动可看作随基点的平动以及（ ）的合成。", ["随相对质心的平动", "绕基点的转动", "随瞬心的平动", "绕瞬心的转动"], "B", "平面运动=随基点平动+绕基点转动。"], ["对于静平衡的回转件，则（ ）。", ["一定是动平衡的", "不一定是动平衡的", "必定不是动平衡的", "以上都不对"], "B", "静平衡不一定动平衡（动平衡需惯性力与惯性力矩同时平衡）。"], ["两构件组成移动副，接触材料一定时，当量摩擦系数取决于（ ）。", ["运动副元素的几何形状", "相对运动速度大小", "作用力大小", "温差大小"], "A", "当量摩擦系数取决于接触面几何形状。"], ["三角螺纹的传动效率（ ）矩形螺纹的传动效率。", ["无法判断", "小于", "大于", "等于"], "B", "三角螺纹当量摩擦大，效率低于矩形螺纹。"], ["在机械系统中安装飞轮，（ ）。", ["可完全消除速度波动", "可完全消除周期性速度波动", "可完全消除非周期性速度波动", "可减小周期性速度波动的幅度"], "D", "飞轮只能减小周期性波动幅度，不能完全消除。"], ["构件1、2间平面摩擦总反力R12方向与构件2对构件1的相对运动方向所成角度恒为（ ）。", ["0°", "90°", "钝角", "锐角"], "C", "总反力与相对运动方向成钝角（摩擦阻碍运动）。"], ["机器周期性速度波动的调节方法，主要是安装（ ）。", ["飞轮", "减速器", "示波器", "调速器"], "A", "周期性波动用飞轮调节。"], ["对于静不平衡的回转件，则（ ）。", ["是动平衡的", "会产生离心惯性力", "质径积为零", "无法判断"], "B", "静不平衡→质心不在轴线→产生离心惯性力。"], ["关于当量摩擦因数，选出错误的表述（ ）。", ["是简化归一化方法", "取决于实际摩擦因数和接触面形状", "是人为假想的摩擦因数", "是反映实际接触面的摩擦因数"], "D", "D错：当量摩擦因数是假想折算值，不是实际接触面的摩擦因数。"], ["作用在径向轴颈上的力增大，那么摩擦圆（ ）。", ["变大", "不变", "变小", "与外力有关但不确定"], "B", "摩擦圆半径ρ=fv·r，与外载荷无关，不变。"], ["外载荷和接触表面状况相同时，槽面摩擦力比平面大是因为（ ）。", ["槽面摩擦的正压力大", "槽面接触面比平面大", "槽面的法向反力大于平面的法向反力", "槽面摩擦系数比平面大"], "C", "相同载荷下槽面法向反力更大，故摩擦力更大。"], ["机械在（ ）情况下出现自锁现象。", ["约束反力太大", "驱动力太小", "阻力太大", "机械效率小于零"], "D", "自锁条件：机械效率η≤0。"], ["一台机器空运转对外不作功，这时机器的效率（ ）。", ["大小不一定", "小于零", "大于零", "等于零"], "D", "输出功为零→η=0。"], ["其他条件相同时，楔形面比平面能产生更大摩擦力，是因为（ ）。", ["正压力变大", "无法判断", "实际摩擦因数变大", "楔形结构导致当量摩擦因数增大"], "D", "楔形结构使当量摩擦因数增大。"], ["从平衡条件可知，动平衡转子（ ）静平衡的。", ["一定是", "不一定是", "一定不是", "不确定"], "A", "动平衡必静平衡。"], ["在机械系统中安装飞轮，（ ）。", ["可完全消除速度波动", "可完全消除周期性速度波动", "可完全消除非周期性速度波动", "可减小周期性速度波动的幅度"], "D", "减小周期性波动幅度。"], ["一台机器空运转对外不作功，这时机器的效率（ ）。", ["大小不一定", "小于零", "大于零", "等于零"], "D", "η=0。"], ["机械平衡研究的内容是（ ）。", ["惯性力系间的平衡", "各构件外力间的平衡", "驱动力与阻力间的平衡", "输入输出功率间的平衡"], "A", "机械平衡研究惯性力系的平衡。"], ["机器运转出现周期性速度波动的原因是（ ）。", ["每一瞬时驱动功和阻抗功不相等，有公共周期且一周期内相等", "运动副位置布置不合理", "回转构件质量分布不均", "存在往复构件惯性力难平衡"], "A", "瞬时功不等、周期内相等→周期性波动。"], ["构件1、2间平面摩擦总反力FR12方向与构件2对构件1相对运动方向所成角度恒为（ ）。", ["0°", "90°", "钝角", "锐角"], "C", "成钝角。"], ["稳定运转一个循环中，输入功Wd、输出功Wr、损失功Wf，机械效率为（ ）。", ["Wr/Wd", "Wf/Wd", "Wd/Wr", "Wd/Wf"], "A", "η=输出功/输入功=Wr/Wd。"], ["对于静平衡的回转件，则（ ）。", ["一定是动平衡的", "一定不是动平衡的", "惯性力的矢量和为零", "惯性力矩的矢量和为零"], "C", "静平衡→惯性力矢量和为零（力矩和未必为零）。"]], "tf": [["绕非质心轴定轴等速转动的构件既无惯性力也无惯性力矩。", false, "错。质心有向心加速度，存在惯性力（指向轴心）。"], ["等效质量(转动惯量)是假想量，不是各构件质量之和，而是按动能相等转化求得。", true, "正确。"], ["只要某一运动副中总作用力作用在摩擦角之内（或与摩擦圆相交），该机械一定自锁。", false, "错。自锁取决于驱动力是否作用于摩擦角/摩擦圆之内，而非总反力。"], ["机械出现自锁时，机械效率≥0。", false, "错。自锁时η≤0。"], ["在机械中驱动力与其作用点速度方向相反或成钝角。", false, "错。驱动力与速度同向或成锐角（做正功）。"], ["形体不对称回转件已精确平衡计算，制造中就不用安排平衡校正工序。", false, "错。制造误差仍需平衡试验与校正。"], ["摩擦力总是有害阻力。", false, "错。摩擦也可利用（带传动、摩擦轮、夹紧等）。"], ["等效质量(转动惯量)是假想量，按动能相等转化求得。", true, "正确。"], ["在机械中驱动力与其作用点速度方向相反或成钝角。", false, "错。应为同向或锐角。"], ["摩擦力总是有害阻力。", false, "错。摩擦可被利用。"], ["经过平衡设计的刚性回转件理论上完全平衡，因而不需作平衡试验。", false, "错。实际制造误差仍需平衡试验。"], ["机器稳定运转一个循环内，驱动力作的功等于阻力作的功。", true, "正确（原题已标√）。"], ["机器稳定运动一个循环内，输入功等于输出功和损失功之和。", true, "正确，能量守恒。"], ["绕非质心轴定轴等速转动的构件既无惯性力也无惯性力矩。", false, "错。存在惯性力。"], ["机构中某一运动副发生自锁，机构即自锁。", true, "正确。任一运动副自锁则机构自锁。"], ["机构力分析中，重力可能是驱动力也可能是阻抗力。", true, "正确。重力做正功为驱动力，做负功为阻抗力。"], ["达到静平衡的刚性回转件，其质心一定位于回转轴线上。", true, "正确。静平衡即质心在轴线上。"], ["经过平衡设计的刚性回转件理论上完全平衡，因而不需作平衡试验。", false, "错。仍需平衡试验。"], ["为减轻飞轮重量，最好将飞轮安装在转速较高的轴上。", true, "正确。高速轴所需转动惯量小，飞轮更轻。"]], "big": []}, {"name": "第五章 平面连杆机构", "mc": [["铰链四杆机构行程速度变化系数K=1.25，则极位夹角为（ ）。", ["20°", "30°", "35°", "40°"], "A", "θ=180(K−1)/(K+1)=180×0.25/2.25=20°。"], ["曲柄摇杆机构中，摇杆主动且（ ）共线时处于死点。", ["曲柄与机架", "连杆与摇杆", "曲柄与连杆", "机架与摇杆"], "C", "曲柄与连杆共线时为死点。"], ["曲柄摇杆机构要求摇杆具有急回特性时，K应（ ）。", ["等于0", "等于1", "大于1", "小于1"], "C", "K>1才有急回。"], ["曲柄滑块机构的死点发生的前提条件是（ ）。", ["曲柄与机架垂直时", "曲柄主动时", "连杆与曲柄共线时", "滑块主动时"], "D", "死点前提：滑块为原动件。"], ["铰链四杆机构压力角是主动件通过连杆作用于（ ）上的力与该力作用点速度间所夹锐角。", ["从动件", "主动件", "机架", "连架杆"], "A", "压力角定义在从动件上。"], ["用来支撑机构中活动构件的是（ ）。", ["原动件", "机架", "从动件", "元件"], "B", "机架支撑活动构件。"], ["曲柄摇杆机构K=1.25，极位夹角θ=（ ）。", ["15°", "20°", "30°", "36°"], "B", "θ=20°。"], ["铰链四杆机构压力角是连杆作用于（ ）上的力与作用点速度所夹锐角。", ["主动件", "从动件", "机架", "连架杆"], "B", "从动件。"], ["铰链四杆机构中两连架杆都为曲柄时称为（ ）。", ["曲柄摇杆机构", "双曲柄机构", "双摇杆机构", "标准机构"], "B", "双曲柄机构。"], ["曲柄滑块机构的死点只能发生在（ ）。", ["曲柄与机架垂直时", "曲柄主动时", "仅连杆与曲柄共线时", "滑块主动时"], "D", "滑块主动时。"], ["四杆机构存在急回特性，极位夹角θ应（ ）。", ["θ>0", "θ≥0", "θ<0", "θ≤0"], "A", "θ>0才有急回。"], ["曲柄摇杆机构θ=30°，行程速比系数K=（ ）。", ["1.2", "1.3", "1.4", "1.5"], "C", "K=(180+30)/(180−30)=1.4。"], ["曲柄主动等速转动、极位夹角为零时，摇杆作（ ）。", ["往复等速移动", "往复变速移动", "往复变速摆动", "往复等速摆动"], "C", "θ=0无急回，但摇杆仍变速摆动。"], ["将曲柄摇杆机构转化为双曲柄机构可将（ ）。", ["原机构曲柄为机架", "原机构连杆为机架", "原机构摇杆为机架", "原机构机架不变"], "A", "取最短杆（曲柄）为机架→双曲柄。"], ["双滑块机构是通过（ ）的方式得到的。", ["机架变换", "移动副的扩大和形状变异", "偏心轮替换曲柄", "球面副变异"], "B", "由移动副扩大/形状变异（转动副演化为移动副）得到。"], ["曲柄为原动件的偏置曲柄滑块机构，滑块传动角最小时（ ）。", ["曲柄与导路平行", "曲柄与导路垂直", "曲柄与连杆垂直", "曲柄与连杆共线"], "B", "曲柄垂直导路时传动角最小。"], ["铰链四杆机构压力角是（ ）上的力与作用点速度间所夹锐角。", ["主动件", "连架杆", "机架", "从动件"], "D", "从动件。"], ["曲柄滑块机构若存在死点位置，其主动件必须是（ ）。", ["曲柄", "连杆", "滑块", "机架"], "C", "滑块主动才有死点。"]], "tf": [["铰链四杆机构中，传动角越大，传力性能越好。", true, "正确。传动角越大有效分力越大。"], ["四杆机构中能绕铰链作整周连续旋转的杆称为摇杆。", false, "错。整周旋转的是曲柄，摇杆只能摆动。"], ["平面连杆机构构件数为N，则可构成的瞬心数目是N(N−1)/2。", true, "正确。"], ["偏置曲柄滑块机构必定存在急回特性。", true, "正确。偏置使θ>0，必有急回。"], ["曲柄滑块机构中只要原动件是滑块，就必然有死点存在。", true, "正确。滑块主动必有死点。"], ["铰链四杆机构中若两连架杆均为曲柄，称为曲柄摇杆机构。", false, "错。应为双曲柄机构。"], ["平面连杆机构可利用急回特性缩短非生产时间、提高生产率。", true, "正确。"], ["铰链四杆机构中传动角γ和压力角α之和等于90°。", true, "正确，γ+α=90°。"], ["任何平面四杆机构出现死点都是不利的，应设法避免。", false, "错。死点可利用（夹紧、飞机起落架等）。"], ["曲柄摇杆机构只能将回转运动转换为往复摆动。", false, "错。也可摇杆主动将摆动转换为回转（如缝纫机踏板）。"], ["铰链四杆机构中传动角γ和压力角α之和等于90°。", true, "正确。"], ["曲柄滑块机构中只要原动件是滑块，就必然有死点存在。", true, "正确。"], ["任何平面四杆机构出现死点都是不利的，应设法避免。", false, "错。死点可被利用。"]], "big": [["偏心曲柄滑块机构，滑块主动：(1)作压力角α和传动角γ；(2)判断有无死点，若有作出死点位置。", "滑块主动时存在死点：曲柄与连杆共线的两位置即死点。压力角α为连杆作用力与滑块速度所夹锐角，传动角γ=90°−α。需在图上标出。【待人工考据核对：需按原图作图】", true], ["铰链四杆机构 lAB=42、lBC=78、lCD=75、lAD=108mm：(1)确定机构类型；(2)AB主动，作摇杆CD最大摆角ψ与极位夹角θ示意图，写K表达式。", "(1)格拉霍夫条件：最短+最长=42+108=150 ≤ 78+75=153，满足；最短杆AB为连架杆，故为曲柄摇杆机构。(2)ψ、θ用作图法作出；K=(180°+θ)/(180°−θ)。", false], ["四杆机构 AB=240、BC=480、CD=360、AD=400mm，AB主动顺时针：(1)判断类型；(2)作θ与ψ示意图；(3)取CD主动是否有死点。", "(1)240+480=720 ≤ 360+400=760，满足格拉霍夫；最短AB为连架杆→曲柄摇杆机构。(2)θ、ψ作图。(3)取CD（摇杆）主动时存在死点（曲柄AB与连杆BC共线处）。", false], ["铰链四杆机构 lAB=20、lBC=110、lCD=80、lAD=120mm，构件1主动：(1)构件1能否成为曲柄；(2)作ψmax与θ示意图；(3)是否有急回。", "(1)20+120=140 ≤ 110+80=190，满足格拉霍夫且最短杆AB为连架杆、构件1主动，故AB能成为曲柄。(2)作图。(3)有急回：极位夹角θ≈4.8°>0，K≈1.05（由AC1=90、AC2=130与AD=120、CD=80解三角形得θ≈4.75°）。", false], ["图解法设计曲柄滑块机构，已知行程H、θ=30°、偏距e=20mm，保留作图痕迹，分析有无急回。", "θ=30°>0，故存在急回特性。作图：由H定两极限位置，由θ作辅助圆定曲柄回转中心，由e定偏置，量取曲柄与连杆长度。【待人工考据核对：需按原图行程H作图】", true], ["设计夹紧装置铰链四杆机构，连杆两位置见图，夹紧位置B2C2时机构处于死点、摇杆C2D垂直，保留痕迹。", "方法：由连杆两位置B1C1、B2C2用刚化反转法（或中垂线法）定固定铰链A、D；使B2C2位置曲柄与连杆共线（死点），且C2D垂直。【待人工考据核对：需按原图两位置作图】", true], ["曲柄摇杆机构，用作图法作出最小传动角，保留痕迹。", "方法：最小传动角出现在曲柄与机架共线的两位置之一，分别作出两位置的传动角，取较小者即γmin。【待人工考据核对：需按原图作图】", true], ["曲柄摇杆机构ABCD，CD=70mm、摆角φ=50°、K=1.5，且lAD=lBC−lAB，设计该机构并说明曲柄连杆长度确定方法。", "由K=1.5得θ=180×0.5/2.5=36°。由CD、φ作摇杆两极限位置C1、C2；由θ作辅助圆定A；利用lAD=lBC−lAB的几何关系定曲柄与连杆长度（AC1=lBC−lAB、AC2=lBC+lAB）。【待人工考据核对：需按原图作图量取】", true], ["机构各杆 L1=28、L2=54、L3=50、L4=72mm：(1)何种机构；(2)取杆1为机架演化为何种；(3)作θ与ψmax；(4)自由度。", "(1)28+72=100 ≤ 54+50=104，满足格拉霍夫；按图取杆4为机架、最短杆1为连架杆→曲柄摇杆机构。(2)取最短杆1为机架→双曲柄机构。(3)作图。(4)F=3×3−2×4=1。【待人工考据核对：第(1)问机架取法请对照原图确认】", true]]}, {"name": "第六章 凸轮机构及其设计", "mc": [["从动件选用等加速等减速运动规律时，其运动（ ）。", ["产生刚性冲击", "产生柔性冲击", "无法确定", "没有冲击"], "B", "等加速等减速在加速度突变处产生柔性冲击。"], ["从动件哪种运动规律存在刚性冲击（ ）。", ["等加等减速", "简谐运动", "正弦运动", "等速运动"], "D", "等速运动在起止点速度突变→刚性冲击。"], ["增大凸轮推程压力角α，推杆所受有效分力将（ ）。", ["减小", "增大", "不确定", "不变"], "A", "压力角增大，有效分力减小。"], ["基圆半径增加时，凸轮压力角将（ ）。", ["不一定", "不变", "减小", "增大"], "C", "基圆半径增大→压力角减小。"], ["从动件哪种运动规律不存在冲击（ ）。", ["等加等减速", "余弦加速度", "正弦加速度", "等速"], "C", "正弦加速度（摆线）运动无冲击。"], ["增大凸轮推程压力角α，推杆有效分力将（ ）。", ["减小", "增大", "不确定", "不变"], "A", "减小。"], ["转速较高的凸轮机构，为减小冲击振动，从动件最好采用（ ）运动规律。", ["等速", "等加速等减速", "正弦加速度", "余弦加速度"], "C", "高速宜用正弦加速度（无冲击）。"], ["盘形凸轮机构压力角恒等于常数，推杆类型应为（ ）。", ["直动滚子推杆", "摆动尖顶推杆", "直动平底推杆", "摆动滚子推杆"], "C", "直动平底推杆压力角恒为常数（0°）。"], ["从动件哪种运动规律存在刚性冲击（ ）。", ["等加等减速", "简谐运动", "正弦运动", "等速运动"], "D", "等速运动有刚性冲击。"]], "tf": [["直动滚子从动件盘形凸轮，实际廓线不变，增大或减小滚子半径，从动件运动规律将改变。", true, "正确。实际廓线不变而滚子半径变→理论廓线变→运动规律改变。"], ["平底从动件不能用于具有内凹曲线的凸轮。", true, "正确。平底无法与内凹廓线接触。"], ["等加速等减速运动是指推程按等加速、回程按等减速且绝对值相等。", false, "错。等加速等减速指推程前半段等加速、后半段等减速（同一行程内）。"], ["滚子从动件盘形凸轮机构中，压力角应在凸轮实际廓线上度量。", false, "错。压力角应在理论廓线上度量。"], ["从动件等速运动时推程起始点存在刚性冲击，常用于低速凸轮。", true, "正确。"], ["设计盘形凸轮发现压力角太大时，应减小基圆半径重新设计。", false, "错。应增大基圆半径以减小压力角。"], ["实际廓线不变前提下，增大或减小滚子半径，从动件运动规律将改变。", true, "正确。"], ["滚子从动件盘形凸轮机构中，压力角应在实际廓线上度量。", false, "错。应在理论廓线上度量。"], ["平底从动杆不能用于具有内凹曲线的凸轮。", true, "正确。"]], "big": [["偏置直动尖顶从动件盘形凸轮，逆时针等速转动：作基圆、图示位置α与行程S、最大行程h，判断偏置方向是否合理。", "方法：基圆为以回转中心O为圆心、与理论廓线相切的最小圆；压力角α为接触点法线与从动件速度方向夹角；偏置合理与否看偏置是否使推程压力角减小（正偏置合理）。【待人工考据核对：需按原图作图判断】", true], ["偏置直动尖顶从动件盘形凸轮，凸轮为偏心圆盘逆时针转动：定基圆半径r0、偏距e、行程h、K及接触点α与位移s，判断偏置方向。", "方法：偏心圆盘理论廓线为圆，r0=R−e（R为圆盘半径、e偏心距），h=2e；α、s按图量取；偏置方向合理性同前。【待人工考据核对：需按原图尺寸作图】", true], ["偏置直动滚子从动件盘形凸轮，O为回转中心顺时针转动：作理论廓线、基圆、偏距圆，图示α与位移S，判断偏置方向。", "方法：理论廓线=实际廓线沿法线外移滚子半径rr；基圆为理论廓线最小向径圆；偏距圆半径=e；α在理论廓线上量取。【待人工考据核对：需按原图作图】", true], ["偏置直动尖顶从动件盘形凸轮，几何中心A、回转中心O、偏距e，逆时针转动，图示B点：作基圆、α、行程h、位移S，判断偏置方向。", "方法：基圆r0=OA相关最小向径；h为从动件最大位移；α、S按图量取。【待人工考据核对：需按原图作图】", true], ["偏置直动滚子从动件盘形凸轮逆时针匀速：作基圆、理论廓线、偏距圆，标C点压力角与D点位移s，说明正/负偏置及对压力角影响。", "方法：理论廓线=实际廓线外移rr；正偏置使推程压力角减小、回程增大；负偏置相反。【待人工考据核对：需按原图作图判断正负偏置】", true], ["滚子从动件盘形凸轮，实际廓线为偏心圆（圆心A、R=35mm），逆时针，rr=8mm，e=OA=10mm：标理论廓线及基圆、最大行程h、图示s与α，求自由度。", "理论廓线为以A为圆心、半径R+rr=43mm的圆；基圆半径r0=(R+rr)−e=43−10=33mm；最大行程h=2e=20mm。自由度：n=3（凸轮、滚子、从动件），PL=3，PH=1，F=3×3−2×3−1=2，除去滚子局部自由度后F=1。s、α按图量取。", false], ["在图上标出行程h、基圆半径r0、图示位移s、压力角α。", "方法：基圆为理论廓线最小向径圆；h为最大位移；s为图示位置从动件相对起始位置的位移；α在理论廓线接触点量取。【待人工考据核对：需按原图标注】", true], ["滚子从动件盘形凸轮，实际廓线为圆（圆心A），转向如图：标理论廓线及基圆、行程h、图示s与α。", "方法：理论廓线=实际圆外移rr；基圆r0=理论廓线最小向径；h=2×偏心距；s、α按图量取。【待人工考据核对：需按原图作图】", true]]}, {"name": "第七章 齿轮机构及其设计", "mc": [["同一渐开线上，离基圆圆心越远的点的曲率（ ）。", ["无法确定", "越大", "越小", "不变"], "C", "越远曲率半径越大，曲率（=1/ρ）越小。"], ["用标准齿条刀具加工ha*=1、α=20°渐开线标准直齿轮，不发生根切的最少齿数为（ ）。", ["14", "15", "16", "17"], "D", "zmin=2ha*/sin²α=17。"], ["渐开线外啮合直齿轮实际中心距大于理论中心距，传动比（ ）。", ["不恒定", "增大", "减小", "不变"], "D", "渐开线具有中心距可分性，传动比不变。"], ["渐开线齿廓的形状完全取决于（ ）。", ["压力角", "传动角", "基圆半径", "齿数"], "C", "基圆半径决定渐开线形状。"], ["同一渐开线上，离基圆圆心越远的点的曲率（ ）。", ["无法确定", "不变", "越小", "越大"], "C", "曲率越小。"], ["渐开线斜齿圆柱齿轮啮合中，一对齿廓接触线长度是（ ）变化的。", ["由小到大再到小逐渐", "由大到小再到大逐渐", "由小到大逐渐", "由大到小逐渐"], "A", "斜齿轮接触线由短变长再变短。"], ["渐开线直齿轮正确啮合，压力角和（ ）必须相等。", ["齿数", "直径", "宽度", "模数"], "D", "正确啮合条件：m、α相等。"], ["两渐开线齿轮中心距略有改变时，该对齿轮（ ）。", ["传动比变、啮合角变", "传动比不变、啮合角不变", "传动比不变、啮合角变", "传动比变、啮合角不变"], "C", "中心距可分性：传动比不变，啮合角改变。"], ["渐开线直齿轮正确啮合条件是（ ）和α均相等。", ["m", "d", "ha", "p"], "A", "模数m相等。"], ["正变位齿轮与标准齿轮比较，其齿顶高（ ）。", ["变小", "不变", "无法判断", "增大"], "D", "正变位ha=(ha*+x)m增大。"], ["正常齿制标准齿轮不产生根切的最少齿数为（ ）。", ["15", "16", "17", "18"], "C", "zmin=17。"], ["渐开线标准直齿轮正确啮合，它们的（ ）必须相等。", ["直径", "宽度", "齿数", "模数"], "D", "模数相等。"], ["渐开线齿廓形状完全取决于（ ）。", ["模数", "齿数", "压力角", "基圆半径"], "D", "基圆半径。"], ["渐开线外啮合直齿轮实际中心距大于理论中心距，传动比（ ）。", ["不恒定", "增大", "减小", "不变"], "D", "不变（可分性）。"], ["斜齿轮传动的主要缺点是（ ）。", ["重合度小", "承载低", "产生轴向力", "传动不平稳"], "C", "斜齿轮产生轴向力。"]], "tf": [["正常齿制标准齿轮不产生根切的最少齿数为22。", false, "错。应为17。"], ["变位齿轮传动中正传动变位齿轮强度较高，一般应多采用。", true, "正确。正传动提高接触与弯曲强度。"], ["渐开线标准直齿轮分度圆上的齿厚等于齿槽宽。", true, "正确。标准齿轮分度圆s=e。"], ["标准直齿轮不产生根切的最少齿数为17。", true, "正确。"], ["两渐开线直齿轮啮合，中心距略有改变时仍能保持原有传动比。", true, "正确，中心距可分性。"], ["对于单个齿轮来说，节圆半径就等于分度圆半径。", false, "错。节圆只在啮合时存在；单个齿轮无节圆，标准安装时节圆才与分度圆重合。"], ["渐开线标准直齿轮分度圆上的齿厚等于齿槽宽。", true, "正确。"], ["渐开线上各点曲率半径不等，离基圆越远的点曲率半径越大。", true, "正确。"], ["基圆内无渐开线。", true, "正确。渐开线从基圆开始向外展开。"], ["正常齿制标准齿轮不产生根切的最少齿数为22。", false, "错。应为17。"], ["对于单个齿轮来说，节圆半径就等于分度圆半径。", false, "错。单个齿轮无节圆。"]], "big": [["C6150车床标准直齿轮 m=3mm、z1=21、z2=66、α=20°正常齿制，求d、da、p、a。", "d1=mz1=63mm，d2=198mm；da1=d1+2m=69mm，da2=204mm；p=πm=9.42mm；a=m(z1+z2)/2=3×87/2=130.5mm。", false], ["渐开线外啮合正常齿标准直齿轮 α=20°、m=2mm、ha*=1、c*=0.25、z1=25、z2=55，求分度圆/基圆/齿顶圆半径、中心距、传动比（cos20°=0.94）。", "r1=mz1/2=25mm，r2=55mm；rb1=r1cos20°=23.5mm，rb2=51.7mm；ra1=r1+m=27mm，ra2=57mm；a=m(z1+z2)/2=80mm；i12=z2/z1=2.2。", false], ["外啮合标准渐开线直齿轮 z1=20、i12=1.5、α=20°、m=10mm正常齿制，求d、da、p、a。", "z2=i12·z1=30；d1=200mm，d2=300mm；da1=220mm，da2=320mm；p=πm=31.4mm；a=m(z1+z2)/2=250mm。", false], ["标准渐开线直齿轮外啮合 z1=20、z2=60、m=5mm、α=20°，求a、r1/r2、rb1/rb2、ra1/ra2、rf1/rf2。", "a=m(z1+z2)/2=200mm；r1=50、r2=150mm；rb1=r1cos20°≈46.98、rb2≈140.95mm；ra1=55、ra2=155mm；rf1=r1−1.25m=43.75、rf2=143.75mm。", false], ["外啮合标准直齿轮 a=350mm、i12=9/5、m=5mm、α=20°，求齿数、d、da、db。", "z1+z2=2a/m=140，z2=1.8z1 → z1=50、z2=90；d1=250、d2=450mm；da1=260、da2=460mm；db1=d1cos20°≈234.92、db2≈422.86mm。", false], ["渐开线外啮合正常齿标准直齿轮 α=20°、m=2mm、ha*=1、c*=0.25、z1=21、z2=42，求分度圆/基圆/齿根圆/齿顶圆半径、中心距（cos20°=0.94）。", "r1=21、r2=42mm；rb1=19.74、rb2=39.48mm；rf1=r1−1.25m=18.5、rf2=39.5mm；ra1=23、ra2=44mm；a=63mm。", false], ["标准中心距安装外啮合渐开线直齿轮，小齿轮损坏需配制，a=310mm、z2=100、da2=408mm、α=20°、ha*=1、c*=0.25，求小齿轮m、z、d、da、p。", "由da2=m(z2+2)得m=408/102=4mm；由a=m(z1+z2)/2得z1+z2=155 → z1=55；d1=mz1=220mm；da1=228mm；p=πm=12.57mm。", false], ["标准安装渐开线标准直齿轮 a=100mm、z1=20、z2=30、α=20°，求m、d1、da1、db1、pb（cos20°=0.94），并按比例画理论啮合线N1N2与B1B2。", "m=2a/(z1+z2)=200/50=4mm；d1=80mm；da1=88mm；db1=d1cos20°=75.2mm；pb=πm·cos20°=11.81mm。啮合线作图需按比例绘制。", false]]}, {"name": "第八章 轮系及其设计", "mc": [["周转轮系的基本构件是（ ）。", ["行星架、圆柱齿轮", "太阳轮、行星架", "太阳轮、行星轮和行星架", "行星轮、行星架"], "B", "基本构件为太阳轮与行星架（系杆）。"], ["轮系运动时各轮轴轴线位置固定不动的称为（ ）。", ["周转轮系", "差动轮系", "定轴轮系", "行星轮系"], "C", "定轴轮系。"], ["轮系运动时各齿轮轴线位置固定不动的称为（ ）。", ["周转轮系", "差动轮系", "定轴轮系", "行星轮系"], "C", "定轴轮系。"], ["轮系中只改变传动比方向、不改变传动比大小的齿轮称为（ ）。", ["行星轮", "惰轮", "太阳轮", "中心轮"], "B", "惰轮。"]], "tf": [["定轴轮系的传动比等于各对啮合齿轮传动比的连乘积。", true, "正确。"], ["定轴轮系的传动比等于各对啮合齿轮传动比的连乘积。", true, "正确。"], ["轮系中惰轮不能改变传动比大小，只能改变转动方向。", true, "正确。"], ["轮系分为定轴轮系和周转轮系，其中差动轮系属于定轴轮系。", false, "错。差动轮系属于周转轮系。"], ["定轴轮系的传动比等于各对啮合齿轮传动比的连乘积。", true, "正确。"], ["轮系中惰轮不能改变传动比大小，只能改变转动方向。", true, "正确。"], ["定轴轮系可以把旋转运动转变成直线运动。", true, "正确。齿轮齿条可将旋转变为直线移动。"], ["轮系分为定轴轮系和周转轮系，其中差动轮系属于定轴轮系。", false, "错。差动轮系属周转轮系。"], ["周转轮系的传动比等于各对齿轮传动比的连乘积。", false, "错。周转轮系须用转化机构法（反转法）求传动比。"]], "big": [["复合轮系 z1=25、z2=50、z2'=25、z3=40、z4=75，求i1H。", "定轴部分1-2外啮合：i12=−z2/z1=−2。周转部分2'-3-4-H（内齿轮4固定）：i^H_{2'4}=−z4/z2'=−3，n4=0 → i_{2'H}=1+3=4。i1H=i12·i_{2'H}=−2×4=−8，nH与n1反向。", false], ["轮系 z1=15、z2=25、z2'=20、z3=60，n1=200r/min、n3=50r/min（转向相反），求nH。", "差动轮系1-2-2'-3-H：i^H_{13}=(n1−nH)/(n3−nH)=−z2z3/(z1z2')=−(25×60)/(15×20)=−5。取n1=+200、n3=−50：(200−nH)/(−50−nH)=−5 → nH=−50/6≈−8.33r/min。大小约8.33r/min，转向与n3相同、与n1相反。", false], ["轮系 z1=15、z2=20、z2'=z4=15、z3=25、z4'=20、z5=24、z6=40、z7=2、z8=60，n1=970r/min，求i18、n8并画2轮6轮转向。", "定轴轮系，3、5为惰轮：i18=(z2·z4·z6·z8)/(z1·z2'·z4'·z7)=(20×15×40×60)/(15×15×20×2)=80。n8=970/80=12.125r/min。锥齿轮转向用箭头法（两箭头同时指向或背离啮合点），蜗轮转向由蜗杆旋向与转向按左右手定则确定，需在图上标注。", false], ["轮系 Z1=22、Z3=88、Z3'=Z5，求i15。", "周转部分1-2-3-H（3为内齿轮）与锥齿轮链3'-4-5（z3'=z5，4为惰轮）组成复合轮系。按图读得H与齿轮5同轴、3'与5经惰轮4反向，则n5=−n3、nH=n5；由i^H_{13}=−z3/z1=−4联立解得 i15=9。【待人工考据核对：H与5的连接及3'-4-5转向关系请对照原图确认】", true], ["轮系 z1=20、z2=40、z2'=z3=20、z4=60、n1=800r/min，求i1H及nH大小转向。", "1-2为内啮合：i12=+z2/z1=+2，n2=+400。周转2'-3-4-H（4固定，z4=z2'+2z3=60）：i^H_{2'4}=−z4/z2'=−3 → i_{2'H}=4。nH=400/4=100r/min，与n1同向；i1H=+8。", false], ["直齿圆柱齿轮轮系 z1=16、z2=24、z3=16、z4=24、z5=18、z6=36，求i16并说明1与6转向。", "定轴轮系：i16=(z2z4z6)/(z1z3z5)=(24×24×36)/(16×16×18)=4.5。1-2、3-4外啮合（两次反向），5-6内啮合（同向），总转向相同，轮1与轮6同向。", false], ["轮系 z1=15、z2=30、z2'=40、z3=20、z4=80，求i1H。", "锥齿轮1-2：i12=z2/z1=2。周转2'-3-4-H（4固定，z4=z2'+2z3=80）：i^H_{2'4}=−z4/z2'=−2 → i_{2'H}=3。i1H=2×3=6。H与轮2同向，轮2转向由锥齿轮箭头法确定。", false], ["轮系 zA=25、zB=30、zC=60、zD=50、zE=52、zF=58，nA=50r/min、nG=100r/min（同向），求nF大小转向。", "复合周转轮系，用转化机构法：对各周转部分列 i^H=(n首−nH)/(n末−nH)=±齿数积比，联立已知nA、nG求解nF。本题轮系结构（各轮啮合与同轴关系）需对照原图确认后方可给出数值。【待人工考据核对：请对照原图确认轮系组成后计算】", true]]}];
+const LS = {wrong:'jxyl_wrong', done:'jxyl_done', right:'jxyl_right'};
+let wrong = new Set(JSON.parse(localStorage.getItem(LS.wrong)||'[]'));
+let done = +localStorage.getItem(LS.done)||0;
+let right = +localStorage.getItem(LS.right)||0;
+
+// flat questions
+const QS = [];
+CH.forEach((c,ci)=>{
+  c.mc.forEach((m,i)=>QS.push({id:'c'+ci+'mc'+i, ch:ci, type:'mc', q:m[0], opts:m[1], ans:m[2], exp:m[3]}));
+  c.tf.forEach((t,i)=>QS.push({id:'c'+ci+'tf'+i, ch:ci, type:'tf', q:t[0], ans:t[1], exp:t[2]}));
+});
+const bigCount = CH.reduce((s,c)=>s+c.big.length,0);
+document.getElementById('hMc').textContent = QS.filter(q=>q.type==='mc').length;
+document.getElementById('hTf').textContent = QS.filter(q=>q.type==='tf').length;
+document.getElementById('hBig').textContent = bigCount;
+
+function save(){localStorage.setItem(LS.wrong,JSON.stringify([...wrong]));
+  localStorage.setItem(LS.done,done);localStorage.setItem(LS.right,right);stats();}
+function stats(){
+  document.getElementById('sDone').textContent=done;
+  document.getElementById('sRight').textContent=right;
+  document.getElementById('sRate').textContent=done?Math.round(right/done*100)+'%':'--';
+  document.getElementById('sWrong').textContent=wrong.size;
+}
+stats();
+
+// tabs
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('v-'+b.dataset.v).classList.add('on');
+  if(b.dataset.v==='wrong')renderWrong();
+  window.scrollTo(0,0);
+});
+
+// setup chips
+let selCh=-1, selType='all';
+const chChips=document.getElementById('chChips');
+function chip(txt,on,fn){const d=document.createElement('div');d.className='chip'+(on?' on':'');d.textContent=txt;d.onclick=fn;return d;}
+chChips.appendChild(chip('全部',true,()=>{selCh=-1;refreshChips();}));
+CH.forEach((c,i)=>chChips.appendChild(chip(c.name.replace(/第.章 /,''),false,()=>{selCh=i;refreshChips();})));
+function refreshChips(){[...chChips.children].forEach((c,i)=>c.classList.toggle('on',i===(selCh+1)));poolInfo();}
+document.querySelectorAll('#typeChips .chip').forEach(c=>c.onclick=()=>{
+  selType=c.dataset.t;document.querySelectorAll('#typeChips .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');poolInfo();});
+function pool(){return QS.filter(q=>(selCh<0||q.ch===selCh)&&(selType==='all'||q.type===selType));}
+function poolInfo(){document.getElementById('poolInfo').textContent='当前题库共 '+pool().length+' 题';}
+poolInfo();
+
+// quiz
+let round=[],ri=0,roundRight=0,answered=false,fromWrong=false;
+function start(shuffle,fromW){
+  fromWrong=!!fromW;
+  round = fromW ? QS.filter(q=>wrong.has(q.id)) : pool().slice();
+  if(!round.length){alert(fromW?'错题本是空的':'当前筛选没有题目');return;}
+  if(shuffle)round.sort(()=>Math.random()-.5);
+  ri=0;roundRight=0;
+  document.getElementById('quizSetup').style.display='none';
+  document.getElementById('quizDone').style.display='none';
+  document.getElementById('quizRun').style.display='block';
+  showQ();
+}
+document.getElementById('startBtn').onclick=()=>start(false,false);
+document.getElementById('shuffleBtn').onclick=()=>start(true,false);
+document.getElementById('redoWrongBtn').onclick=()=>{document.querySelector('.tabs button[data-v=quiz]').click();start(true,true);};
+document.getElementById('againBtn').onclick=()=>{document.getElementById('quizDone').style.display='none';document.getElementById('quizSetup').style.display='block';};
+document.getElementById('reviewWrongBtn').onclick=()=>document.querySelector('.tabs button[data-v=wrong]').click();
+document.getElementById('quitBtn').onclick=()=>{document.getElementById('quizRun').style.display='none';document.getElementById('quizSetup').style.display='block';};
+document.getElementById('clearWrongBtn').onclick=()=>{if(confirm('清空错题本？')){wrong.clear();save();renderWrong();}};
+
+function showQ(){
+  answered=false;
+  const q=round[ri];
+  document.getElementById('qProg').textContent=(ri+1)+' / '+round.length+(fromWrong?' · 错题重做':'');
+  const tag=document.getElementById('qTag');
+  tag.textContent=(q.type==='mc'?'单选':'判断')+' · '+CH[q.ch].name.replace(/第.章 /,'');
+  tag.className='qtag'+(q.type==='tf'?' tf':'');
+  document.getElementById('qBar').style.width=(ri/round.length*100)+'%';
+  document.getElementById('qText').textContent=q.q;
+  const fb=document.getElementById('qFb');fb.className='fb';fb.innerHTML='';
+  document.getElementById('nextBtn').style.display='none';
+  const box=document.getElementById('qOpts');box.innerHTML='';
+  if(q.type==='mc'){
+    q.opts.forEach((o,i)=>{
+      const L=String.fromCharCode(65+i);
+      const d=document.createElement('div');d.className='opt';
+      d.innerHTML='<span class="lab">'+L+'</span><span>'+o+'</span>';
+      d.onclick=()=>answerMC(L,d);box.appendChild(d);
+    });
+  }else{
+    const r=document.createElement('div');r.className='tfrow';
+    const bt=document.createElement('button');bt.className='tfbtn';bt.textContent='正确 √';bt.onclick=()=>answerTF(true,bt);
+    const bf=document.createElement('button');bf.className='tfbtn';bf.textContent='错误 ×';bf.onclick=()=>answerTF(false,bf);
+    r.appendChild(bt);r.appendChild(bf);box.appendChild(r);
+  }
+  window.scrollTo(0,0);
+}
+function feedback(q,ok){
+  answered=true;done++;if(ok){right++;roundRight++;wrong.delete(q.id);}else{wrong.add(q.id);}
+  save();
+  const fb=document.getElementById('qFb');
+  fb.className='fb show '+(ok?'good':'bad');
+  const ansTxt=q.type==='mc'?q.ans:(q.ans?'√ 正确':'× 错误');
+  fb.innerHTML='<b>'+(ok?'✅ 回答正确':'❌ 回答错误')+'（正确答案：'+ansTxt+'）</b>'+q.exp;
+  document.getElementById('nextBtn').style.display='block';
+  document.getElementById('nextBtn').textContent=(ri===round.length-1)?'查看本轮结果':'下一题';
+}
+function answerMC(L,el){
+  if(answered)return;const q=round[ri];const ok=(L===q.ans);
+  [...document.getElementById('qOpts').children].forEach(d=>{
+    const lab=d.querySelector('.lab').textContent;
+    if(lab===q.ans)d.classList.add('right');
+    else if(lab===L)d.classList.add('wrong');
+    else d.classList.add('dim');
+  });
+  feedback(q,ok);
+}
+function answerTF(v,el){
+  if(answered)return;const q=round[ri];const ok=(v===q.ans);
+  const btns=document.querySelectorAll('.tfbtn');
+  btns.forEach(b=>{const isTrue=b.textContent.indexOf('√')>=0;
+    if(isTrue===q.ans)b.classList.add('right');else if(b===el)b.classList.add('wrong');});
+  feedback(q,ok);
+}
+document.getElementById('nextBtn').onclick=()=>{
+  if(ri<round.length-1){ri++;showQ();}
+  else{
+    document.getElementById('qBar').style.width='100%';
+    document.getElementById('quizRun').style.display='none';
+    document.getElementById('quizDone').style.display='block';
+    document.getElementById('doneScore').textContent=roundRight+' / '+round.length;
+    document.getElementById('doneInfo').textContent='本轮正确率 '+Math.round(roundRight/round.length*100)+'%'+(fromWrong?'（错题重做）':'');
+  }
+};
+
+// big
+const bigList=document.getElementById('bigList');
+CH.forEach((c,ci)=>{
+  if(!c.big.length)return;
+  const a=document.createElement('div');a.className='acc';
+  let inner='';
+  c.big.forEach((b,i)=>{
+    inner+='<div class="bq"><div class="qt">'+(i+1)+'. '+b[0]+(b[2]?'<span class="flag">待核对</span>':'')+'</div><div class="sol">'+b[1]+'</div></div>';
+  });
+  a.innerHTML='<div class="acc-h">'+c.name+'<span class="n">'+c.big.length+' 题 ▾</span></div><div class="acc-b">'+inner+'</div>';
+  a.querySelector('.acc-h').onclick=()=>a.classList.toggle('open');
+  bigList.appendChild(a);
+});
+
+// wrong
+function renderWrong(){
+  const list=document.getElementById('wrongList');list.innerHTML='';
+  const items=QS.filter(q=>wrong.has(q.id));
+  document.getElementById('wrongEmpty').style.display=items.length?'none':'block';
+  document.getElementById('wrongHead').style.display=items.length?'block':'none';
+  document.getElementById('wrongCount').textContent='共 '+items.length+' 题';
+  items.forEach(q=>{
+    const d=document.createElement('div');d.className='wq';
+    const ansTxt=q.type==='mc'?q.ans:(q.ans?'√':'×');
+    d.innerHTML='<div class="m">'+CH[q.ch].name+' · '+(q.type==='mc'?'单选':'判断')+'</div>'+q.q+
+      '<div style="margin-top:6px">正确答案：<span class="a">'+ansTxt+'</span></div>'+
+      '<div style="font-size:12.5px;color:#555;margin-top:4px">'+q.exp+'</div>';
+    list.appendChild(d);
+  });
+}
+
+// ans overview
+const ansList=document.getElementById('ansList');
+CH.forEach((c,ci)=>{
+  const a=document.createElement('div');a.className='acc';
+  let inner='';
+  if(c.mc.length){inner+='<div style="font-weight:700;font-size:13.5px;margin:6px 0">单选</div>';
+    c.mc.forEach((m,i)=>{inner+='<div class="ansline"><span class="no">'+(i+1)+'</span><span class="av">'+m[2]+'</span><span class="ex">'+m[3]+'</span></div>';});}
+  if(c.tf.length){inner+='<div style="font-weight:700;font-size:13.5px;margin:10px 0 6px">判断</div>';
+    c.tf.forEach((t,i)=>{inner+='<div class="ansline"><span class="no">'+(i+1)+'</span><span class="av tf">'+(t[1]?'√':'×')+'</span><span class="ex">'+t[2]+'</span></div>';});}
+  a.innerHTML='<div class="acc-h">'+c.name+'<span class="n">▾</span></div><div class="acc-b">'+inner+'</div>';
+  a.querySelector('.acc-h').onclick=()=>a.classList.toggle('open');
+  ansList.appendChild(a);
+});
+</script>
+</body>
+</html>
